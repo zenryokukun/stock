@@ -1,0 +1,19 @@
+{
+  "type": "module",
+  "dependencies": {
+    "puppeteer": "^24.16.0",
+    "sqlite3": "^5.1.7"
+  },
+  "name": "stock",
+  "version": "1.0.0",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "start": "node --env-file=.env ./index.js",
+    "setup": "node ./sql/setup.js"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "description": ""
+}
