@@ -16,7 +16,7 @@ const page = await browser.newPage();
 // browser内(page.evaluate内)のconsole.logはNode.jsのコンソールに出力されないので、
 // page.on("console", msg => console.log("PAGE LOG:", msg.text()));
 // でNode.jsコンソールに出力されるようにすることができる
-if (process.env.NODE !== "production") {
+if (process.env.NODE_ENV !== "production") {
     page.on("console", msg => console.log("PAGE LOG:", msg.text()));
 }
 

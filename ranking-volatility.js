@@ -41,7 +41,7 @@ export default class Volatility {
                 // 「取引列」は画像なのでdataに入らない想定だが、稀に"--"で入ってしまう
                 // そのためCOLS以下の長さを許可、意外はエラーとする
                 //  余分がある場合は無視
-                if (data[i][j] <= COLS) {
+                if (data[i][j] !== COLS) {
                     console.error(data[i][j]);
                     throw new Error(`the element of data must have length of ${COLS}, had ${data[i][j].length}`);
                 }
@@ -93,6 +93,9 @@ export default class Volatility {
      */
     check(data) {
         for (const row of data) {
+            // 「取引列」は画像なのでdataに入らない想定だが、稀に"--"で入ってしまう
+            // そのためCOLS以下の長さを許可、意外はエラーとする
+            //  余分がある場合は無視
             if (row.length !== COLS) {
                 console.error(row);
                 throw new Error(`data must have ${COLS} elements`);

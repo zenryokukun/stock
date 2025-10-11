@@ -37,7 +37,12 @@ export function ranking(market) {
     const ret = [];
     for (const rec of Array.from(recs)) {
         if (!rec.childNodes) continue;
-        const texts = iter(rec);
+        let texts = iter(rec);
+        // 取引列は画像のため値設定されないが、稀に"--"でとれてしまうことも。
+        // そのため余剰分を排除する
+        if (texts.length > 12) {
+            texts = texts.slice(0, 12);
+        }
         texts.push(market);
         ret.push(texts);
     }
