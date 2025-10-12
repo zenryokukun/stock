@@ -3,3 +3,4 @@ test_*
 /node_modules
 .env
 scrape.db
+*.sh
