@@ -6,3 +6,4 @@ scrape.db
 *.sh
 test.db
 *.log
+*.jpg

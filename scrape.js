@@ -5,6 +5,20 @@ import Volatility from "./ranking-volatility.js";
 import Sector from "./ranking-sector.js";
 import { HOME, PRIME, STANDARD, GROWTH } from "./consts.js";
 import { ranking } from "./browser.js";
+import EXEC_DATE from "./execdate.js";
+
+/**
+ * 
+ * @param {Error} err 
+ * @param {string} funcName 
+ * @param {Page} page
+ */
+async function errorWithScreenShots(err, funcName, page) {
+    console.error(`failed at ${funcName}. Check screenshots for more info.`);
+    const fname = `${EXEC_DATE}_error_${funcName}.jpg`;
+    await page.screenshot({ path: fname });
+    throw err;
+}
 
 /**
  * HOMEページ
@@ -12,14 +26,18 @@ import { ranking } from "./browser.js";
  * @param {Page} page puppeteer Page instance
  */
 async function gotoMarket(page) {
-    // マーケットタブをクリック
-    await Promise.all([
-        page.waitForNavigation({ waitUntil: ["load", "networkidle2"] }),
-        page.locator("#market-global-nav").click(),
-    ]);
+    try {
+        // マーケットタブをクリック
+        await Promise.all([
+            page.waitForNavigation({ waitUntil: ["load", "networkidle2"] }),
+            page.locator("#market-global-nav").click(),
+        ]);
 
-    // 一瞬変なページ（宣伝？）が表示されるのでセレクタが表示されるまで待つ
-    await page.waitForSelector(".category_tab_pain", { visible: true });
+        // 一瞬変なページ（宣伝？）が表示されるのでセレクタが表示されるまで待つ
+        await page.waitForSelector(".category_tab_pain", { visible: true });
+    } catch (err) {
+        await errorWithScreenShots(err, "gotoMarket", page);
+    }
 }
 
 /**
@@ -29,25 +47,29 @@ async function gotoMarket(page) {
  */
 async function gotoStockIndex(page) {
     if (page.url() === HOME) throw new Error("マーケットページに遷移してください。HOMEにいます。");
-    await Promise.all([
-        page.locator(".stockIdx").click(),
-        page.waitForFunction(
-            // SPA的に情報を取得するため、初期値（"--"）が切り替わるのを待つ
-            (text) => {
-                const img = document.querySelector("img[alt='フィリピン']");
-                if (!img) return false;
-                const parent = img.parentNode;
-                if (!parent) return false;
-                const sib = parent.nextElementSibling;
-                if (sib.textContent.slice(0, 2) !== text) {
-                    return true;
-                }
-                return false;
-            },
-            {},
-            "--"
-        )
-    ]);
+    try {
+        await Promise.all([
+            page.locator(".stockIdx").click(),
+            page.waitForFunction(
+                // SPA的に情報を取得するため、初期値（"--"）が切り替わるのを待つ
+                (text) => {
+                    const img = document.querySelector("img[alt='フィリピン']");
+                    if (!img) return false;
+                    const parent = img.parentNode;
+                    if (!parent) return false;
+                    const sib = parent.nextElementSibling;
+                    if (sib.textContent.slice(0, 2) !== text) {
+                        return true;
+                    }
+                    return false;
+                },
+                {},
+                "--"
+            )
+        ]);
+    } catch (err) {
+        await errorWithScreenShots(err, "gotoStockIndex", page);
+    }
 
     // 上記のpage.waitForFunctionの代わりに↓でも動くことを確認。
     // クリック後の切り替え（ページ遷移なし）に時間かかるので手動で待つ
@@ -61,23 +83,27 @@ async function gotoStockIndex(page) {
  */
 async function gotoBond(page) {
     if (page.url() === HOME) throw new Error("マーケットページに遷移してください。HOMEにいます。");
-    await Promise.all([
-        page.locator(".bond").click(),
-        page.waitForFunction(
-            (text) => {
-                const img = document.querySelector("img[alt='オーストラリア']");
-                if (!img) return false;
-                const parent = img.parentNode;
-                if (!parent) return false;
-                const sib = parent.nextElementSibling;
-                if (!sib) return false;
-                if (sib.textContent.slice(0, 2) !== text) return true;
-                return false;
-            },
-            {},
-            "--"
-        )
-    ]);
+    try {
+        await Promise.all([
+            page.locator(".bond").click(),
+            page.waitForFunction(
+                (text) => {
+                    const img = document.querySelector("img[alt='オーストラリア']");
+                    if (!img) return false;
+                    const parent = img.parentNode;
+                    if (!parent) return false;
+                    const sib = parent.nextElementSibling;
+                    if (!sib) return false;
+                    if (sib.textContent.slice(0, 2) !== text) return true;
+                    return false;
+                },
+                {},
+                "--"
+            )
+        ]);
+    } catch (err) {
+        await errorWithScreenShots(err, "gotoBond", page);
+    }
 }
 
 /**
@@ -91,42 +117,62 @@ async function gotoRanking(page) {
     const linkSelector = menuSelector + " a ::-p-text(ランキング)"
     await page.locator(hoverSelector).hover();
     // await page.waitForSelector(menuSelector);
-    await Promise.all([
-        page.waitForNavigation({ waitUntil: ["load", "networkidle2"] }),
-        page.locator(linkSelector).click(),
-    ]);
+    try {
+        await Promise.all([
+            page.waitForNavigation({ waitUntil: ["load", "networkidle2"] }),
+            page.locator(linkSelector).click(),
+        ]);
+    } catch (err) {
+        await errorWithScreenShots(err, "gotoRanking", page);
+    }
 }
 
 async function gotoRankingDecrease(page) {
-    // call `await gotoRanking(page)` beforehand
-    await Promise.all([
-        page.waitForNavigation({ waitUntil: ["load", "networkidle2"] }),
-        page.locator("#downrate").click(),
-    ]);
+    try {
+        // call `await gotoRanking(page)` beforehand
+        await Promise.all([
+            page.waitForNavigation({ waitUntil: ["load", "networkidle2"] }),
+            page.locator("#downrate").click(),
+        ]);
+    } catch (err) {
+        await errorWithScreenShots(err, "gotoRankingDecrease", page);
+    }
 }
 
 async function gotoVolumeRanking(page) {
-    // call `await gotoRanking(page)` beforehand
-    await Promise.all([
-        page.waitForNavigation({ waitUntil: ["load", "networkidle2"] }),
-        page.locator("#turnover").click(),
-    ]);
+    try {
+        // call `await gotoRanking(page)` beforehand
+        await Promise.all([
+            page.waitForNavigation({ waitUntil: ["load", "networkidle2"] }),
+            page.locator("#turnover").click(),
+        ]);
+    } catch (err) {
+        await errorWithScreenShots(err, "gotoVolumeRaning", page);
+    }
 }
 
 async function gotoVolumeRapidRanking(page) {
-    // call `await gotoRanking(page)` and `await gotoVolumeRanking(page)` beforehand
-    await Promise.all([
-        page.waitForNavigation({ waitUntil: ["load", "networkidle2"] }),
-        page.locator("#inc").click(),
-    ]);
+    try {
+        // call `await gotoRanking(page)` and `await gotoVolumeRanking(page)` beforehand
+        await Promise.all([
+            page.waitForNavigation({ waitUntil: ["load", "networkidle2"] }),
+            page.locator("#inc").click(),
+        ]);
+    } catch (err) {
+        await errorWithScreenShots(err, "gotoVolumeRapidRanking", page);
+    }
 }
 
 async function gotoSector(page) {
-    // call `await gotoRanking(page)` beforehand
-    await Promise.all([
-        page.waitForNavigation({ waitUntil: ["load", "networkidle2"] }),
-        page.locator("#industry").click(),
-    ]);
+    try {
+        // call `await gotoRanking(page)` beforehand
+        await Promise.all([
+            page.waitForNavigation({ waitUntil: ["load", "networkidle2"] }),
+            page.locator("#industry").click(),
+        ]);
+    } catch (err) {
+        await errorWithScreenShots(err, "gotoSector", page);
+    }
 }
 
 /**
@@ -136,10 +182,14 @@ async function gotoSector(page) {
  */
 async function gotoStandard(page) {
     if (page.url() === HOME) throw new Error("ランキングページに遷移してください。HOMEにいます。");
-    await Promise.all([
-        page.waitForNavigation({ waitUntil: ["load", "networkidle2"] }),
-        page.locator("#mktT2").click(),
-    ]);
+    try {
+        await Promise.all([
+            page.waitForNavigation({ waitUntil: ["load", "networkidle2"] }),
+            page.locator("#mktT2").click(),
+        ]);
+    } catch (err) {
+        await errorWithScreenShots(err, "gotoStandard", page);
+    }
 }
 
 /**
@@ -149,10 +199,14 @@ async function gotoStandard(page) {
  */
 async function gotoGrowth(page) {
     if (page.url() === HOME) throw new Error("ランキングページに遷移してください。HOMEにいます。");
-    await Promise.all([
-        page.waitForNavigation({ waitUntil: ["load", "networkidle2"] }),
-        page.locator("#mktTM").click(),
-    ]);
+    try {
+        await Promise.all([
+            page.waitForNavigation({ waitUntil: ["load", "networkidle2"] }),
+            page.locator("#mktTM").click(),
+        ]);
+    } catch (err) {
+        await errorWithScreenShots(err, "gotoGrowth", page);
+    }
 }
 
 /**
