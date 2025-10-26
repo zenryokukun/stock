@@ -57,6 +57,7 @@ for (const tbl of Object.keys(TBL)) {
 
 Promise.all(results)
     .then(rows => {
+        console.log(`executed_date:${exec_date}`);
         for (const row of rows) {
             console.log(`${row["table_name"]}:${row["row_counts"]}`);
         }

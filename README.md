@@ -34,6 +34,15 @@ npm run setup
 
 /sqlフォルダのsetup.jsが実行される
 
+### dbのレコード数チェック
+
+```bash
+# 実行日に挿入されたレコードをチェック
+npm run check
+# 指定した日付でチェック
+npm run check -- --date=YYYY-mm-dd
+```
+
 ## メモ
 
 ### npm scripts
