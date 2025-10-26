@@ -4,3 +4,5 @@ test_*
 .env
 scrape.db
 *.sh
+test.db
+*.log
