@@ -13,11 +13,18 @@ const browser = await puppeteer.launch({
 });
 const page = await browser.newPage();
 
-// browser内(page.evaluate内)のconsole.logはNode.jsのコンソールに出力されないので、
-// page.on("console", msg => console.log("PAGE LOG:", msg.text()));
-// でNode.jsコンソールに出力されるようにすることができる
 if (process.env.NODE_ENV !== "production") {
+    // 本番でない場合
+    // browser内(page.evaluate内)のconsole.logはNode.jsのコンソールに出力されないので、
+    // page.on("console", msg => console.log("PAGE LOG:", msg.text()));
+    // でNode.jsコンソールに出力されるようにすることができる
     page.on("console", msg => console.log("PAGE LOG:", msg.text()));
+} else {
+    // 本番の場合タイムアウト時間を延長
+    // setDefaultNavigationTimeout -> ナビゲーションのタイムアウト
+    // setDefaultTimeout -> その他操作のタイムアウト
+    // の2種類あるので注意 
+    page.setDefaultNavigationTimeout(60000); // milisec 60秒
 }
 
 let res = null;
