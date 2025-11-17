@@ -3,7 +3,8 @@ test_*
 /node_modules
 .env
 scrape.db
-*.sh
 test.db
+*.sh
 *.log
 *.jpg
+*.ps1
